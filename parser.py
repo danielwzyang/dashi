@@ -1,15 +1,13 @@
 import shlex
 
 
-def parse_line(dashi, line):
-    try:
-        tokens = shlex.split(line)
-    except ValueError as error:
-        return error
+def parse_line(line):
+    tokens = shlex.split(line)
+    if not tokens:
+        return
 
-    return tokens
+    return Command(tokens)
 
 class Command:
-    def __init__(self, tokens):
-        self.tokens = tokens 
-
+    def __init__(self, argv):
+        self.argv = argv 

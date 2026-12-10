@@ -1,5 +1,7 @@
 import os
+import sys
 
+from cmds import run_cmd
 from parser import parse_line
 
 
@@ -10,19 +12,39 @@ class Dashi:
 
     def __init__(self):
         self.alive = True
+        self.exit_code = 0
         self.history = []
-        self.cwd = os.getcwd()
 
     def prompt(self):
-        return f"{self.cwd} $ "
+        return f"{os.getcwd()} $ "
 
-    def run(self):
+    def start_repl(self):
         while self.alive:
-            line = input(self.prompt()).strip()
-            parsed = parse_line(self, line)  
-            print(parsed)
+            try:
+                line = input(self.prompt()).strip()
+            except EOFError:
+                print()
+                return
+            except KeyboardInterrupt:
+                print()
+                continue
+            
+            self.history.append(line)
 
+            try:
+                cmd = parse_line(line)  
+            except ValueError as value_e:
+                print(value_e)
+                continue
+
+            if cmd is None:
+                continue
+
+            run_cmd(self, cmd)
+
+        sys.exit(self.exit_code)
+            
 
 if __name__ == "__main__":
     dashi = Dashi()
-    dashi.run()
+    dashi.start_repl()
