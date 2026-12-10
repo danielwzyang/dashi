@@ -2,6 +2,10 @@ import shlex
 
 
 def parse_line(line):
+    """
+    parse input and return a command object
+    """
+
     tokens = shlex.split(line)
     if not tokens:
         return

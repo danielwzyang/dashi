@@ -1,4 +1,6 @@
+import getpass
 import os
+import socket
 import sys
 
 from cmds import run_cmd
@@ -6,25 +8,41 @@ from parser import parse_line
 
 
 class Dashi:
-    """the main class that handles the entire shell
+    """
+    the main class that handles the entire shell
     start the shell with the start_repl() method
     """
 
     def __init__(self):
-        self.alive = True
-        self.exit_code = 0
-        self.history = []
+        """
+        initialize shell state
+        """
+
+        self.alive = True # controls the repl loop
+        self.exit_code = 0 # exit code that returns
+        self.history = [] # command history
 
     def prompt(self):
-        return f"{os.getcwd()} $ "
+        """
+        returns the prompt string at the start of every line
+        """
+
+        user = getpass.getuser()
+        hostname = socket.gethostname()
+        cwd = os.getcwd()
+        return f"{user}@{hostname} {cwd} $ "
 
     def start_repl(self):
+        """
+        starts main repl loop that handles all input
+        """
+
         while self.alive:
             try:
                 line = input(self.prompt()).strip()
             except EOFError:
                 print()
-                return
+                break
             except KeyboardInterrupt:
                 print()
                 continue
@@ -48,3 +66,4 @@ class Dashi:
 if __name__ == "__main__":
     dashi = Dashi()
     dashi.start_repl()
+
