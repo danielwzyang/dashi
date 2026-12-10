@@ -21,6 +21,7 @@ class Dashi:
         self.alive = True # controls the repl loop
         self.exit_code = 0 # exit code that returns
         self.history = [] # command history
+        self.history_size = 0
 
     def prompt(self):
         """
@@ -57,6 +58,7 @@ class Dashi:
                 continue
             
             self.history.append(line)
+            self.history_size += 1
 
             try:
                 cmd = parse_line(line)  

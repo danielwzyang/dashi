@@ -7,9 +7,8 @@ def handle_exit(dashi, args):
     $ exit [code]
     """
 
-    n = len(args)
-    if n > 1:
-        print("too many arguments")
+    if len(args) > 1:
+        print("exit: too many arguments")
         return 
     
     code = 0
@@ -29,9 +28,8 @@ def handle_cd(dashi, args):
     $ cd [destination]
     """
 
-    n = len(args)
-    if n > 1:
-        print("too many arguments")
+    if len(args) > 1:
+        print("cd: too many arguments")
         return
 
     path = args[0] if args else "~"
@@ -44,9 +42,31 @@ def handle_cd(dashi, args):
     except PermissionError:
         print(f"cd: permission denied: {path}")
 
+def handle_history(dashi, args):
+    """
+    handle history
+    $ history [count]
+    """
+
+    if len(args) > 1:
+        print("history: too many arguments")
+        return
+
+    start = 0
+    if args:
+        try:
+            # show args[0] latest logs or all logs
+            start = max(0, dashi.history_size - int(args[0]))
+        except ValueError:
+            print("history: argument must be an integer (count)")
+            return
+
+    for i in range(start, dashi.history_size):
+        print(f"{i + 1:>5} {dashi.history[i]}" )
+
 builtins_dict = {
     "exit": handle_exit,
     "cd": handle_cd,
+    "history": handle_history,
 }
-
 
