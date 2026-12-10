@@ -30,6 +30,15 @@ class Dashi:
         user = getpass.getuser()
         hostname = socket.gethostname()
         cwd = os.getcwd()
+        home = os.path.expanduser("~")
+
+        # replace /home/<user> with ~ and /home/<user>/... with ~/...
+        # only the two cases above to avoid case of /home/<user>.../ e.g. /home/daniel123/
+        if cwd == home:
+            cwd = "~"
+        elif cwd.startswith(home + os.sep):
+            cwd = "~" + cwd[len(home):]
+
         return f"{user}@{hostname} {cwd} $ "
 
     def start_repl(self):
