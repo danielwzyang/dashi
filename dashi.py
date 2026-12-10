@@ -50,24 +50,24 @@ class Dashi:
         while self.alive:
             try:
                 line = input(self.prompt()).strip()
-            except EOFError:
+            except EOFError: # ctrl d
                 print()
                 break
-            except KeyboardInterrupt:
+            except KeyboardInterrupt: # ctrl c (not for child processes)
                 print()
                 continue
             
-            self.history.append(line)
-            self.history_size += 1
-
             try:
                 cmd = parse_line(line)  
-            except ValueError as value_e:
+            except ValueError as value_e: # quote open or trailing backslash
                 print(value_e)
                 continue
 
             if cmd is None:
                 continue
+
+            self.history.append(line)
+            self.history_size += 1
 
             run_cmd(self, cmd)
 

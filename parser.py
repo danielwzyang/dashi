@@ -6,6 +6,7 @@ def parse_line(line):
     parse input and return a command object
     """
 
+    # using shlex because it handles complex inputs and comments
     tokens = shlex.split(line)
     if not tokens:
         return
