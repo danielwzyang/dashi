@@ -4,7 +4,7 @@ import socket
 import sys
 
 from cmds import run_cmd
-from parser import parse_line
+from input_parser import parse_line
 
 
 class Dashi:
@@ -21,7 +21,7 @@ class Dashi:
         self.alive = True # controls the repl loop
         self.exit_code = 0 # exit code that returns
         self.history = [] # command history
-        self.history_size = 0
+        self.last_status = 0
 
     def prompt(self):
         """
@@ -52,9 +52,10 @@ class Dashi:
                 line = input(self.prompt()).strip()
             except EOFError: # ctrl d
                 print()
-                break
+                sys.exit(self.last_status) # bash exits on last command's status
             except KeyboardInterrupt: # ctrl c (not for child processes)
                 print()
+                dashi.last_status = 130 # see cmds.py for code info
                 continue
             
             try:
@@ -67,7 +68,6 @@ class Dashi:
                 continue
 
             self.history.append(line)
-            self.history_size += 1
 
             run_cmd(self, cmd)
 

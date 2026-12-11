@@ -9,7 +9,7 @@ def handle_exit(dashi, args):
 
     if len(args) > 1:
         print("exit: too many arguments")
-        return 
+        return 1
     
     code = 0
     if args:
@@ -17,10 +17,12 @@ def handle_exit(dashi, args):
             code = int(args[0])
         except ValueError:
             print("exit: argument must be an integer (exit code)")
-            return
+            return 1
     
     dashi.alive = False
     dashi.exit_code = code
+
+    return 0
 
 def handle_cd(dashi, args):
     """
@@ -30,17 +32,20 @@ def handle_cd(dashi, args):
 
     if len(args) > 1:
         print("cd: too many arguments")
-        return
+        return 1
 
     path = args[0] if args else "~"
     try:
         os.chdir(os.path.expanduser(path))
+        return 0
     except FileNotFoundError:
         print(f"cd: no such file or directory: {path}")
     except NotADirectoryError:
         print(f"cd: not a directory: {path}")
     except PermissionError:
         print(f"cd: permission denied: {path}")
+
+    return 1
 
 def handle_history(dashi, args):
     """
@@ -50,20 +55,27 @@ def handle_history(dashi, args):
 
     if len(args) > 1:
         print("history: too many arguments")
-        return
+        return 1
 
     start = 0
     if args:
         try:
             # show args[0] latest logs or all logs
-            start = max(0, dashi.history_size - int(args[0]))
+            count = int(args[0])
+            if count < 0:
+                print("history: argument must be non-negative (count)")
+                return 1
+
+            start = max(0, len(dashi.history) - count)
         except ValueError:
             print("history: argument must be an integer (count)")
-            return
+            return 1
 
-    for i in range(start, dashi.history_size):
+    for i in range(start, len(dashi.history)):
         print(f"{i + 1:>5} {dashi.history[i]}" )
 
+    return 0
+    
 builtins_dict = {
     "exit": handle_exit,
     "cd": handle_cd,
