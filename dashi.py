@@ -63,18 +63,19 @@ class Dashi:
                 continue
             
             try:
-                cmd = parse_line(line)  
+                cmds = parse_line(line)  
             except ValueError as value_e: # quote open or trailing backslash
                 print(value_e)
                 continue
 
-            if cmd is None:
+            if not cmds:
                 continue
 
             self.history.append(line)
             readline.add_history(line)
 
-            run_cmd(self, cmd)
+            for cmd in cmds:
+                run_cmd(self, cmd)
 
         sys.exit(self.exit_code)
             
