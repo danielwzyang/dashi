@@ -1,5 +1,6 @@
 import getpass
 import os
+import readline
 import socket
 import sys
 
@@ -22,6 +23,9 @@ class Dashi:
         self.exit_code = 0 # exit code that returns
         self.history = [] # command history
         self.last_status = 0
+
+        # readline keeps a separate history than dashi by default; update manually to match
+        readline.set_auto_history(False) 
 
     def prompt(self):
         """
@@ -68,6 +72,7 @@ class Dashi:
                 continue
 
             self.history.append(line)
+            readline.add_history(line)
 
             run_cmd(self, cmd)
 
