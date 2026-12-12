@@ -1,11 +1,22 @@
 import subprocess
+import sys
 
+from input_parser import Command, Pipeline
 from builtin_cmds import builtins_dict
+
+
+def run_pipelines(dashi, cmds):
+    """
+    run a command given the shell object and an array of pipeline objects
+    """
+
+    for pipeline in cmds:
+        print(pipeline)
 
 
 def run_cmd(dashi, cmd):
     """
-    run a command given the shell object and command object
+    run a command given the shell object and a command objects
     """
 
     name = cmd.argv[0]
@@ -28,4 +39,5 @@ def run_cmd(dashi, cmd):
         except KeyboardInterrupt:
             print()
             dashi.last_status = 130 # 128 + sigint code (2)
+
 

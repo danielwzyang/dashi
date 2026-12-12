@@ -4,7 +4,7 @@ import readline
 import socket
 import sys
 
-from cmds import run_cmd
+from cmds import run_cmd, run_pipelines
 from input_parser import parse_line
 
 
@@ -63,19 +63,18 @@ class Dashi:
                 continue
             
             try:
-                cmds = parse_line(line)  
+                pipelines = parse_line(line)  
             except ValueError as value_e: # quote open or trailing backslash
                 print(value_e)
                 continue
 
-            if not cmds:
+            if not pipelines:
                 continue
 
             self.history.append(line)
             readline.add_history(line)
 
-            for cmd in cmds:
-                run_cmd(self, cmd)
+            run_pipelines(self, pipelines)
 
         sys.exit(self.exit_code)
             

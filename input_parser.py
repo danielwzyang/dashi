@@ -1,11 +1,7 @@
 import shlex
 
 
-def parse_line(line):
-    """
-    parse input and return an array of command objects
-    """
-
+def get_tokens(line):
     # using shlex because it handles complex inputs
     # posix=True to follow posix standards like stripping quotes
     # punctuation_chars=True so standalone punctuation like pipes are separate tokens
@@ -13,9 +9,35 @@ def parse_line(line):
     parser.whitespace_split = True
     tokens = list(parser)
 
+    return tokens
+
+
+def parse_line(line):
+    """
+    parse line and return an array of pipeline objects
+    """
+
+    tokens = get_tokens(line)
     if not tokens:
-        return None
+        return []
+
+    cmds = get_cmds(tokens)
+
+    pipelines = []
+    for cmd in cmds:
+        if cmd.prev_op == "|":
+            pipelines[-1].cmds.append(cmd)
+        else:
+            pipelines.append(Pipeline(cmds=[cmd], prev_op=cmd.prev_op))
     
+    return pipelines
+
+
+def get_cmds(tokens):
+    """
+    parse tokens and return an array of command objects
+    """
+
     # go through tokens and split if there's multiple commands
     cmds = []
     cur = Command(argv=[], prev_op="")
@@ -66,6 +88,7 @@ def parse_line(line):
     
     return cmds
 
+
 class Command:
     def __init__(self, argv, prev_op):
         self.argv = argv # arguments
@@ -73,4 +96,24 @@ class Command:
         self.stdin_path = ""
         self.stdout_path = ""
         self.append_mode = False
+
+    def __str__(self):
+        prev_op = f"\tprev_op: {self.prev_op},\n" if self.prev_op else ""
+        stdin = f"\tstdin_path: {self.stdin_path},\n" if self.stdin_path else ""
+        stdout = f"\tstdout_path: {self.stdout_path},\n" if self.stdout_path else ""
+        append = f"\tappend: {self.append_mode},\n" if self.stdout_path else ""
+        return f"{self.argv[0]}: {{\n\targv: {self.argv},\n{prev_op}{stdin}{stdout}{append}}}"
+
+
+class Pipeline:
+    def __init__(self, cmds, prev_op):
+        self.cmds = cmds
+        self.prev_op = prev_op # operator before the first command in pipeline
+
+    def __str__(self):
+        cmd_strs = ["start pipeline\n"]
+        for (i, cmd) in enumerate(self.cmds):
+            cmd_strs.append(f"{i}. {cmd}\n")
+        cmd_strs.append("end pipeline")
+        return "".join(cmd_strs)
 
