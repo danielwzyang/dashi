@@ -4,7 +4,7 @@ import readline
 import socket
 import sys
 
-from cmds import run_cmd, run_pipelines
+from cmds import run_pipelines
 from input_parser import parse_line
 
 

@@ -1,4 +1,5 @@
 import os
+import sys
 
 
 def handle_exit(dashi, args):
@@ -8,7 +9,7 @@ def handle_exit(dashi, args):
     """
 
     if len(args) > 1:
-        print("exit: too many arguments")
+        print("exit: too many arguments", file=sys.stderr)
         return 1
     
     code = 0
@@ -16,7 +17,7 @@ def handle_exit(dashi, args):
         try:
             code = int(args[0])
         except ValueError:
-            print("exit: argument must be an integer (exit code)")
+            print("exit: argument must be an integer (exit code)", file=sys.stderr)
             return 1
     
     dashi.alive = False
@@ -31,7 +32,7 @@ def handle_cd(dashi, args):
     """
 
     if len(args) > 1:
-        print("cd: too many arguments")
+        print("cd: too many arguments", file=sys.stderr)
         return 1
 
     path = args[0] if args else "~"
@@ -39,11 +40,11 @@ def handle_cd(dashi, args):
         os.chdir(os.path.expanduser(path))
         return 0
     except FileNotFoundError:
-        print(f"cd: no such file or directory: {path}")
+        print(f"cd: no such file or directory: {path}", file=sys.stderr)
     except NotADirectoryError:
-        print(f"cd: not a directory: {path}")
+        print(f"cd: not a directory: {path}", file=sys.stderr)
     except PermissionError:
-        print(f"cd: permission denied: {path}")
+        print(f"cd: permission denied: {path}", file=sys.stderr)
 
     return 1
 
@@ -54,7 +55,7 @@ def handle_history(dashi, args):
     """
 
     if len(args) > 1:
-        print("history: too many arguments")
+        print("history: too many arguments", file=sys.stderr)
         return 1
 
     start = 0
@@ -63,12 +64,12 @@ def handle_history(dashi, args):
             # show args[0] latest logs or all logs
             count = int(args[0])
             if count < 0:
-                print("history: argument must be non-negative (count)")
+                print("history: argument must be non-negative (count)", file=sys.stderr)
                 return 1
 
             start = max(0, len(dashi.history) - count)
         except ValueError:
-            print("history: argument must be an integer (count)")
+            print("history: argument must be an integer (count)", file=sys.stderr)
             return 1
 
     for i in range(start, len(dashi.history)):
